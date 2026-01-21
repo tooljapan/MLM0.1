@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成功サロン0期 キックオフアンケート結果</title>
+    <!-- Chart.jsのバージョンを指定して読み込み -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50; /* 知的なネイビー */
+            --accent-color: #e67e22; /* 活力のオレンジ */
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .header-meta {
+            display: inline-block;
+            background: #fff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #555;
+            border: 1px solid #ddd;
+            margin-top: 10px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            border-left: 5px solid var(--accent-color);
+            padding-left: 15px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+        
+        /* 悩みランキング */
+        .ranking-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background-color: #fffbf0;
+            border-radius: 8px;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .rank-badge {
+            background-color: #e67e22;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .rank-text {
+            flex-grow: 1;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+        
+        .rank-votes {
+            font-size: 0.85rem;
+            color: #666;
+            background: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        /* コンテンツ人気 */
+        .content-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .content-tag {
+            background-color: #e8f4fd;
+            color: #2c3e50;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid #d1e8ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .content-tag.top {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+            font-weight: bold;
+        }
+        
+        .tag-count {
+            background-color: rgba(255,255,255,0.3);
+            color: inherit;
+            padding: 0 6px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-left: 8px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* ボイスエリア */
+        .voice-box {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .voice-box::before {
+            content: '❝';
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            font-size: 2rem;
+            color: #ddd;
+            font-family: serif;
+        }
+        
+        .voice-text {
+            font-style: italic;
+            color: #555;
+            margin-left: 15px;
+            font-size: 0.95rem;
+        }
+
+        /* 結論 */
+        .conclusion-box {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .conclusion-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #f39c12;
+            display: block;
+        }
+        
+        .conclusion-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 800px) {
+            .grid-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>成功サロン0期 キックオフアンケート結果</h1>
+        <p>参加者の現状とニーズを可視化</p>
+        <div class="header-meta">有効回答数：4件（テスト回答除外済）</div>
+    </header>
+
+    <div class="grid-layout">
+        <!-- 属性エリア -->
+        <div class="card">
+            <h2>👥 参加者属性 (業界・活動スタイル)</h2>
+            <div style="display: flex; justify-content: space-around;">
+                <div style="width: 45%;">
+                    <div style="position: relative; height: 200px;">
+                        <canvas id="industryChart"></canvas>
+                    </div>
+                    <div style="text-align:center; font-size:0.8rem; margin-top:5px;">所属業界</div>
+                </div>
+                <div style="width: 45%;">
+                    <div style="position: relative; height: 200px;">
+                        <canvas id="styleChart"></canvas>
+                    </div>
+                    <div style="text-align:center; font-size:0.8rem; margin-top:5px;">活動スタイル</div>
+                </div>
+            </div>
+            <p style="font-size:0.9rem; margin-top:15px; color:#666;">
+                ※全員が「健康系」に関わっており、「リアルとネットの併用」が主流です。
+            </p>
+        </div>
+
+        <!-- 悩みエリア -->
+        <div class="card">
+            <h2>😫 現在の悩み (ワースト3)</h2>
+            <ul class="ranking-list">
+                <li class="ranking-item">
+                    <span class="rank-badge">1</span>
+                    <span class="rank-text">満足のいく報酬を得られていない</span>
+                    <span class="rank-votes">4票 (100%)</span>
+                </li>
+                <li class="ranking-item">
+                    <span class="rank-badge">1</span>
+                    <span class="rank-text">直紹介を出せない</span>
+                    <span class="rank-votes">4票 (100%)</span>
+                </li>
+                <li class="ranking-item">
+                    <span class="rank-badge">1</span>
+                    <span class="rank-text">MLM商品が高い</span>
+                    <span class="rank-votes">4票 (100%)</span>
+                </li>
+                <li class="ranking-item" style="background-color:#fff; border-left:4px solid #ddd;">
+                    <span class="rank-badge" style="background-color:#999;">1</span>
+                    <span class="rank-text">人に伝える勇気を持てない</span>
+                    <span class="rank-votes">4票 (100%)</span>
+                </li>
+            </ul>
+            <p style="font-size:0.9rem; margin-top:15px; color:#d35400; font-weight:bold;">
+                全員が「報酬・直紹介・商品価格・勇気」の4点すべてに悩んでいます。
+            </p>
+        </div>
+
+        <!-- 興味エリア -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2>✨ 興味のあるコンテンツ・期待すること</h2>
+            <div style="margin-bottom:20px; font-weight:bold; color:#2c3e50; border-bottom:1px dashed #ddd; padding-bottom:10px;">
+                Q. MLM以外のビジネス情報に興味はありますか？ 👉 <span style="color:#e67e22; font-size:1.2rem;">全員 YES!</span>
+            </div>
+            
+            <div class="content-list">
+                <div class="content-tag top">SNS集客ノウハウ <span class="tag-count">4</span></div>
+                <div class="content-tag top">MLM以外のビジネス情報 <span class="tag-count">4</span></div>
+                <div class="content-tag">ブログ集客ノウハウ <span class="tag-count">3</span></div>
+                <div class="content-tag">リアル活動のコツ <span class="tag-count">3</span></div>
+                <div class="content-tag">クロージング極意 <span class="tag-count">2</span></div>
+                <div class="content-tag">マインド教育 <span class="tag-count">2</span></div>
+                <div class="content-tag">サロン内交流 <span class="tag-count">2</span></div>
+                <div class="content-tag">活動日記動画 <span class="tag-count">2</span></div>
+                <div class="content-tag">土日のノウハウ配信 <span class="tag-count">2</span></div>
+            </div>
+        </div>
+
+        <!-- ボイスエリア -->
+        <div class="card">
+            <h2>💬 参加者のリアルな声 (目標・要望)</h2>
+            <div class="voice-box">
+                <div class="voice-text">お勤めしなくてもゆくゆくは月30万くらいMLMで安定収入が取れるようになりたい。</div>
+            </div>
+            <div class="voice-box">
+                <div class="voice-text">ネット集客でどんどん直紹介を出したい。</div>
+            </div>
+            <div class="voice-box">
+                <div class="voice-text">集客につながる会話法や、興味を持ってもらえる文章の書き方等を学びたい。</div>
+            </div>
+        </div>
+
+        <!-- 総評エリア -->
+        <div class="card" style="padding:0; border:none; box-shadow:none;">
+            <div class="conclusion-box">
+                <span class="conclusion-title">💡 分析サマリー</span>
+                <div class="conclusion-text">
+                    参加者は全員、既存のMLM活動（特にリアル）において<br>
+                    <strong>「高い商品を勧める勇気が出ず、直紹介も報酬も得られない」</strong><br>
+                    という深刻な壁にぶつかっています。<br><br>
+                    サロンへの期待は明確で、<br>
+                    <strong>「ネット集客スキルの習得」</strong>と<strong>「MLM以外の新たな収入源」</strong>です。<br>
+                    この2点を軸にコンテンツを提供することが、満足度向上の鍵となります。
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOMが完全に読み込まれてからチャートを描画
+    document.addEventListener('DOMContentLoaded', function() {
+        // 業界チャート
+        const ctxIndustry = document.getElementById('industryChart');
+        if (ctxIndustry) {
+            new Chart(ctxIndustry.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['健康系', 'その他(旅行等)'],
+                    datasets: [{
+                        data: [4, 1], // 健康系は重複含むが主軸としてカウント
+                        backgroundColor: ['#27ae60', '#3498db'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // 活動スタイルチャート
+        const ctxStyle = document.getElementById('styleChart');
+        if (ctxStyle) {
+            new Chart(ctxStyle.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['リアル＆ネット', 'ネットのみ'],
+                    datasets: [{
+                        data: [3, 1],
+                        backgroundColor: ['#f39c12', '#9b59b6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
